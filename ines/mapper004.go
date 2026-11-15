@@ -132,6 +132,7 @@ func (m *Mapper4) writeRegister(addr uint16, data byte) {
 		m.irqCounter = 0
 	case addr >= 0xE000 && addr <= 0xFFFF && addr%2 == 0: // irq disable
 		m.irqEnable = false
+		m.irqPending = false
 	case addr >= 0xE000 && addr <= 0xFFFF && addr%2 == 1: // irq enable
 		m.irqEnable = true
 	default:
@@ -144,9 +145,9 @@ func (m *Mapper4) ScanlineTick() {
 		m.irqCounter = m.irqReload
 	} else {
 		m.irqCounter--
-		if m.irqCounter == 0 {
-			m.irqPending = m.irqEnable
-		}
+	}
+	if m.irqCounter == 0 && m.irqEnable {
+		m.irqPending = true
 	}
 }
 
