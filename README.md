@@ -202,7 +202,7 @@ felt pretty playable.
 | Duck Hunt | Playable ||
 | Duck Tales | Playable ||
 | Ice Climber | Playable ||
-| Jackal | Not Playable | Black screen |
+| Jackal | Playable ||
 | Kirby's Adventure | Playable ||
 | Legend of Zelda | Playable ||
 | Mario Bros. | Playable ||

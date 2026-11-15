@@ -20,6 +20,7 @@ type Interrupt = uint8
 
 const (
 	interruptNMI Interrupt = iota + 1
+	interruptNMIDelayed
 	interruptIRQ
 )
 
@@ -143,6 +144,10 @@ func (cpu *CPU) nmi(mem Memory) {
 
 // TriggerNMI triggers a non-maskable interrupt on the next CPU cycle.
 func (cpu *CPU) TriggerNMI() {
+	if cpu.Halt == 0 {
+		cpu.interrupt = interruptNMIDelayed
+		return
+	}
 	cpu.interrupt = interruptNMI
 }
 
@@ -157,7 +162,7 @@ func (cpu *CPU) irq(mem Memory) {
 // TriggerIRQ triggers an interrupt on the next CPU cycle.
 // If the interrupt flag is set, the interrupt is ignored.
 func (cpu *CPU) TriggerIRQ() {
-	if cpu.getFlag(flagInterrupt) {
+	if cpu.getFlag(flagInterrupt) || cpu.interrupt != 0 {
 		return
 	}
 
@@ -181,6 +186,8 @@ func (cpu *CPU) Tick(mem Memory) bool {
 	case interruptNMI:
 		cpu.nmi(mem)
 		cpu.interrupt = 0
+	case interruptNMIDelayed:
+		cpu.interrupt = interruptNMI
 	}
 
 	var (
